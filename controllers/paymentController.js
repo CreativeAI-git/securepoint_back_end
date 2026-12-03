@@ -25,7 +25,7 @@ const stripe = new Stripe(process.env.STRIPE_SECRETS);
 const stripeWebhookSecret =
     process.env.STRIPE_WEBHOOK_SECRET ||
     process.env.STRIPE_WEBHOOK_SIGNING_SECRET ||
-    'whsec_Rh5ADJjpSnlxxT5vMJaXTUHjw209ktPR';
+    "";
 
 function createCaptureRes() {
     const res = {
@@ -619,6 +619,11 @@ export const stripeWebhook = async (req, res) => {
     let event;
 
     console.log("Stripe Webhook Called......................");
+
+    if (!stripeWebhookSecret) {
+        console.error("Stripe webhook secret is missing in .env (STRIPE_WEBHOOK_SECRET / STRIPE_WEBHOOK_SIGNING_SECRET).");
+        return res.status(500).send("Webhook Error: Stripe webhook secret is not configured");
+    }
 
     try {
         event = stripe.webhooks.constructEvent(req.body, sig, stripeWebhookSecret);
